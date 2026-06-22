@@ -1,0 +1,17 @@
+/* Anti Gravity AI Portfolio Hub - Custom Stylesheet */
+:root {
+    --bg-dark: #0d0e12;
+    --panel-dark: rgba(22, 25, 37, 0.75);
+    --accent-cyan: #00f2fe;
+    --accent-blue: #4facfe;
+    --text-light: #f8f9fa;
+    --text-muted: #a0aec0;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Outfit', sans-serif;
+    margin: 0;
+    padding: 0;
+}

@@ -1,0 +1,19 @@
+# PHP local settings
+config/db_local.php
+config/credentials.php
+.env
+
+# OS files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

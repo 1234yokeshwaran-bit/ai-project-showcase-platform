@@ -1,7 +1,7 @@
 <?php
 /**
  * Database Connection Module using PDO
- * Anti Gravity AI Portfolio Hub
+ * AI Portfolio Hub
  */
 
 require_once __DIR__ . '/../config/config.php';

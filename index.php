@@ -38,7 +38,7 @@ try {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Yokeshwaran P — B.Tech AI Student and Full Stack Developer from Erode, Tamil Nadu. Portfolio of machine learning, computer vision, and web development projects.">
-    <title>Yokeshwaran P — AI & Full Stack Developer</title>
+    <title>Yokeshwaran P — AI Portfolio Hub</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -252,7 +252,7 @@ try {
             <div class="info-icon"><i class="bi bi-calendar3"></i></div>
             <div>
               <div class="info-label">Batch</div>
-              <div class="info-value">2022 – 2026</div>
+              <div class="info-value">2024 – 2028</div>
             </div>
           </div>
           <div class="info-row">
@@ -594,7 +594,7 @@ try {
     </div>
     <div class="section-divider my-4"></div>
     <p style="font-size:0.82rem; color:var(--text-muted); text-align:center; margin:0;">
-      &copy; <?= date('Y') ?> Yokeshwaran P. Built with PHP, MySQL &amp; Bootstrap 5.
+      &copy; <?= date('Y') ?> Yokeshwaran P &mdash; AI Portfolio Hub. Built with PHP, MySQL &amp; Bootstrap 5.
     </p>
   </div>
 </footer>

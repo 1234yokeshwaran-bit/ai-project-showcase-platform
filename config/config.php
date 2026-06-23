@@ -1,7 +1,7 @@
 <?php
 /**
  * Global Configuration Settings
- * Anti Gravity AI Portfolio Hub
+ * AI Portfolio Hub
  */
 
 // Start session if not already started
@@ -22,7 +22,7 @@ define('DB_PASS', '');
 define('DB_CHARSET', 'utf8mb4');
 
 // App Paths & URLs
-define('APP_NAME', 'Anti Gravity AI Portfolio Hub');
+define('APP_NAME', 'AI Portfolio Hub');
 // Dynamic BASE_URL detection
 $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
 $detected_base = '';

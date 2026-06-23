@@ -1,151 +1,113 @@
 <?php
 /**
- * View Project Details
- * Anti Gravity AI Portfolio Hub
+ * View Project — Yokeshwaran Portfolio
  */
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../database/connection.php';
 
 $project_id = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT);
-
-if (!$project_id) {
-    redirect('/');
-}
+if (!$project_id) redirect('/');
 
 $project = null;
-$error = '';
-
 try {
-    $pdo = get_db_connection();
-    $stmt = $pdo->prepare("SELECT p.*, u.username, u.email FROM projects p JOIN users u ON p.user_id = u.id WHERE p.id = ?");
+    $pdo  = get_db_connection();
+    $stmt = $pdo->prepare("SELECT p.*, u.username FROM projects p JOIN users u ON p.user_id = u.id WHERE p.id = ?");
     $stmt->execute([$project_id]);
     $project = $stmt->fetch();
-    
-    if (!$project) {
-        $error = 'The requested project could not be found.';
-    }
-} catch (\PDOException $e) {
-    $error = 'Database query failed: ' . $e->getMessage();
-}
+} catch (\PDOException $e) { /* silent */ }
 
-$can_modify = false;
-if (is_logged_in() && $project) {
-    $can_modify = (is_admin() || $_SESSION['user_id'] === $project['user_id']);
-}
+if (!$project) redirect('/');
+
+$can_modify = is_logged_in() && (is_admin() || $_SESSION['user_id'] === $project['user_id']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $project ? sanitize($project['title']) : 'Error' ?> - Anti Gravity AI Portfolio Hub</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Google Fonts: Outfit -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <title><?= sanitize($project['title']) ?> — Yokeshwaran Portfolio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/style.css" rel="stylesheet">
-    <style>
-        .details-header {
-            border-bottom: 1px solid var(--border-color);
-            padding-bottom: 24px;
-            margin-bottom: 30px;
-        }
-        .meta-item {
-            display: flex;
-            align-items: center;
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-            margin-right: 25px;
-            margin-bottom: 10px;
-        }
-        .meta-item i {
-            color: var(--accent-blue);
-            font-size: 1.1rem;
-            margin-right: 8px;
-        }
-    </style>
 </head>
-<body class="py-5">
-    <div class="glow-blob blob-top-left"></div>
-    <div class="glow-blob blob-bottom-right"></div>
+<body style="background:var(--bg); min-height:100vh; padding:60px 16px;">
+<div class="container" style="max-width:820px;">
 
-    <div class="container mt-5" style="max-width: 850px;">
-        <div class="mb-4 d-flex justify-content-between align-items-center">
-            <a href="<?= BASE_URL ?>/#projects" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Back to Projects</a>
-            <?php if (is_logged_in()): ?>
-                <a href="index.php" class="text-secondary text-decoration-none small"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
-            <?php endif; ?>
-        </div>
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <a href="<?= BASE_URL ?>/#projects" style="color:var(--text-muted); font-size:0.85rem; text-decoration:none;">
+      <i class="bi bi-arrow-left me-1"></i> All Projects
+    </a>
+    <?php if (is_logged_in()): ?>
+      <a href="<?= BASE_URL ?>/projects/index.php" style="color:var(--text-muted); font-size:0.85rem; text-decoration:none;">
+        <i class="bi bi-speedometer2 me-1"></i> Dashboard
+      </a>
+    <?php endif; ?>
+  </div>
 
-        <?php if (!empty($error) || !$project): ?>
-            <div class="glass-card p-5 text-center">
-                <i class="bi bi-exclamation-octagon display-3 text-danger mb-3"></i>
-                <h3 class="fw-bold">Error</h3>
-                <p class="text-secondary"><?= !empty($error) ? $error : 'Project not found.' ?></p>
-                <a href="<?= BASE_URL ?>/" class="btn btn-premium btn-sm mt-3">Return Home</a>
-            </div>
-        <?php else: ?>
-            <div class="glass-card p-5">
-                <div class="details-header">
-                    <span class="project-category-badge mb-3"><?= sanitize($project['category']) ?></span>
-                    <h1 class="fw-extrabold text-white display-5 mb-3"><?= sanitize($project['title']) ?></h1>
-                    
-                    <div class="d-flex flex-wrap mt-3">
-                        <div class="meta-item">
-                            <i class="bi bi-person"></i>
-                            <span>Created by: <strong><?= sanitize($project['username']) ?></strong></span>
-                        </div>
-                        <div class="meta-item">
-                            <i class="bi bi-calendar3"></i>
-                            <span>Published on: <?= date('F d, Y', strtotime($project['created_at'])) ?></span>
-                        </div>
-                        <?php if (!empty($project['github_link'])): ?>
-                            <div class="meta-item">
-                                <i class="bi bi-github"></i>
-                                <a href="<?= sanitize($project['github_link']) ?>" target="_blank" class="text-info text-decoration-none">GitHub Repository</a>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
+  <div class="about-card">
+    <!-- Header -->
+    <div style="border-bottom:1px solid var(--border); padding-bottom:24px; margin-bottom:28px;">
+      <span class="category-chip"><?= sanitize($project['category']) ?></span>
+      <h1 style="font-size:2rem; font-weight:800; margin:16px 0 12px;"><?= sanitize($project['title']) ?></h1>
 
-                <div class="mb-5">
-                    <h4 class="fw-bold text-white mb-3">Technologies Built With</h4>
-                    <div>
-                        <?php 
-                        $tags = explode(',', $project['technologies']);
-                        foreach ($tags as $tag): 
-                            if (trim($tag) !== ''):
-                        ?>
-                            <span class="tech-tag fs-6 py-2 px-3 me-2 mb-2"><?= sanitize(trim($tag)) ?></span>
-                        <?php 
-                            endif;
-                        endforeach; 
-                        ?>
-                    </div>
-                </div>
-
-                <div class="mb-5">
-                    <h4 class="fw-bold text-white mb-3">Project Description</h4>
-                    <div class="project-description fs-5" style="line-height: 1.8; white-space: pre-line;">
-                        <?= sanitize($project['description']) ?>
-                    </div>
-                </div>
-
-                <?php if ($can_modify): ?>
-                    <div class="gradient-divider mb-4"></div>
-                    <div class="d-flex justify-content-end gap-3">
-                        <a href="edit.php?id=<?= $project['id'] ?>" class="btn btn-warning py-2 px-4"><i class="bi bi-pencil-square me-1"></i> Edit Project</a>
-                        <a href="delete.php?id=<?= $project['id'] ?>" class="btn btn-danger py-2 px-4" onclick="return confirm('Are you sure you want to delete this project? This cannot be undone.');"><i class="bi bi-trash-fill me-1"></i> Delete Project</a>
-                    </div>
-                <?php endif; ?>
-            </div>
+      <div class="d-flex flex-wrap gap-4 mt-2">
+        <span style="font-size:0.875rem; color:var(--text-muted);">
+          <i class="bi bi-person me-1" style="color:var(--blue);"></i>
+          <?= sanitize($project['username']) ?>
+        </span>
+        <span style="font-size:0.875rem; color:var(--text-muted);">
+          <i class="bi bi-calendar3 me-1" style="color:var(--blue);"></i>
+          <?= date('F d, Y', strtotime($project['created_at'])) ?>
+        </span>
+        <?php if (!empty($project['github_link'])): ?>
+          <a href="<?= sanitize($project['github_link']) ?>" target="_blank"
+             style="font-size:0.875rem; color:var(--blue); text-decoration:none;">
+            <i class="bi bi-github me-1"></i> View on GitHub
+          </a>
         <?php endif; ?>
+      </div>
     </div>
 
-    <!-- Bootstrap Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Technologies -->
+    <div style="margin-bottom:28px;">
+      <h4 style="font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:14px;">
+        Built With
+      </h4>
+      <div>
+        <?php foreach (explode(',', $project['technologies']) as $t): ?>
+          <?php if (trim($t)): ?>
+            <span class="skill-badge"><?= sanitize(trim($t)) ?></span>
+          <?php endif; ?>
+        <?php endforeach; ?>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div style="margin-bottom:<?= $can_modify ? '32px' : '0' ?>;">
+      <h4 style="font-size:0.85rem; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted); margin-bottom:14px;">
+        Project Description
+      </h4>
+      <p style="color:var(--text-sub); font-size:1.05rem; line-height:1.8; white-space:pre-line; margin:0;">
+        <?= sanitize($project['description']) ?>
+      </p>
+    </div>
+
+    <!-- Actions (owner/admin only) -->
+    <?php if ($can_modify): ?>
+      <div style="border-top:1px solid var(--border); padding-top:24px; display:flex; justify-content:flex-end; gap:12px;">
+        <a href="edit.php?id=<?= $project['id'] ?>" class="btn-secondary-custom">
+          <i class="bi bi-pencil-square"></i> Edit Project
+        </a>
+        <a href="delete.php?id=<?= $project['id'] ?>"
+           style="display:inline-flex; align-items:center; gap:6px; background:rgba(248,81,73,0.1); color:#f85149; border:1px solid rgba(248,81,73,0.3); padding:10px 20px; border-radius:var(--radius); font-weight:600; font-size:0.9rem; text-decoration:none; transition:var(--transition);"
+           onclick="return confirm('Delete this project? This action cannot be undone.');">
+          <i class="bi bi-trash-fill"></i> Delete
+        </a>
+      </div>
+    <?php endif; ?>
+  </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

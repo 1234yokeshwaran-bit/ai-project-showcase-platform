@@ -1,7 +1,7 @@
 <?php
 /**
  * Delete Project Handler
- * Anti Gravity AI Portfolio Hub
+ * AI Portfolio Hub
  */
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../database/connection.php';

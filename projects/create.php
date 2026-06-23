@@ -1,47 +1,41 @@
 <?php
 /**
- * Create Project
- * Anti Gravity AI Portfolio Hub
+ * Create Project — Yokeshwaran Portfolio
  */
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../database/connection.php';
 
-// Access Control: Redirect if not logged in
-if (!is_logged_in()) {
-    redirect('/auth/login.php');
-}
+if (!is_logged_in()) redirect('/auth/login.php');
 
-$error = '';
 $categories = ['Machine Learning', 'Deep Learning', 'NLP', 'Computer Vision', 'Generative AI'];
+$error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title = sanitize($_POST['title'] ?? '');
-    $category = sanitize($_POST['category'] ?? '');
+    $title       = sanitize($_POST['title']       ?? '');
+    $category    = sanitize($_POST['category']    ?? '');
     $description = sanitize($_POST['description'] ?? '');
     $github_link = sanitize($_POST['github_link'] ?? '');
-    $technologies = sanitize($_POST['technologies'] ?? '');
-    $user_id = $_SESSION['user_id'];
+    $technologies= sanitize($_POST['technologies']?? '');
+    $user_id     = $_SESSION['user_id'];
 
-    // Validation
-    if (empty($title) || empty($category) || empty($description) || empty($technologies)) {
-        $error = 'All fields except GitHub Link are required.';
+    if (!$title || !$category || !$description || !$technologies) {
+        $error = 'All fields except GitHub link are required.';
     } elseif (!in_array($category, $categories)) {
-        $error = 'Please select a valid category.';
-    } elseif (!empty($github_link) && !filter_var($github_link, FILTER_VALIDATE_URL)) {
-        $error = 'Please enter a valid URL for the GitHub Link.';
+        $error = 'Invalid category selected.';
+    } elseif ($github_link && !filter_var($github_link, FILTER_VALIDATE_URL)) {
+        $error = 'Please enter a valid GitHub URL.';
     } else {
         try {
-            $pdo = get_db_connection();
+            $pdo  = get_db_connection();
             $stmt = $pdo->prepare("INSERT INTO projects (title, description, category, github_link, technologies, user_id) VALUES (?, ?, ?, ?, ?, ?)");
-            
             if ($stmt->execute([$title, $description, $category, $github_link ?: null, $technologies, $user_id])) {
-                $_SESSION['crud_success'] = "Project '$title' created successfully!";
+                $_SESSION['crud_success'] = "Project \"$title\" created successfully.";
                 redirect('/projects/index.php');
             } else {
-                $error = 'Failed to save the project. Please try again.';
+                $error = 'Failed to save project. Please try again.';
             }
         } catch (\PDOException $e) {
-            $error = 'Database Error: ' . $e->getMessage();
+            $error = 'Database error: ' . $e->getMessage();
         }
     }
 }
@@ -51,76 +45,78 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Project - Anti Gravity AI Portfolio Hub</title>
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Google Fonts: Outfit -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
-    <!-- Custom CSS -->
+    <title>New Project — AI Portfolio Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>/assets/css/style.css" rel="stylesheet">
 </head>
-<body class="py-5">
-    <div class="glow-blob blob-top-left"></div>
-    <div class="glow-blob blob-bottom-right"></div>
+<body style="background:var(--bg); min-height:100vh; padding:60px 16px;">
+<div class="container" style="max-width:720px;">
 
-    <div class="container mt-5" style="max-width: 750px;">
-        <div class="mb-4">
-            <a href="index.php" class="text-secondary text-decoration-none small"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
-            <h1 class="mt-2 fw-extrabold"><span class="gradient-text">Create AI Project</span></h1>
-            <p class="text-secondary">Publish a new machine learning, neural net, or software project to the portfolio hub.</p>
-        </div>
+  <a href="index.php" style="color:var(--text-muted); font-size:0.85rem; text-decoration:none;">
+    <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+  </a>
 
-        <div class="glass-card p-5">
-            <?php if (!empty($error)): ?>
-                <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
-                    <div><?= $error ?></div>
-                </div>
-            <?php endif; ?>
+  <h1 style="font-size:1.8rem; font-weight:800; margin:20px 0 4px;">Create New Project</h1>
+  <p style="color:var(--text-sub); margin-bottom:36px; font-size:0.9rem;">
+    Add a new AI or development project to your portfolio.
+  </p>
 
-            <form action="create.php" method="POST">
-                <div class="mb-4">
-                    <label for="title" class="form-label text-secondary">Project Title</label>
-                    <input type="text" class="form-control custom-input" id="title" name="title" placeholder="e.g. SentientChat - Context-Aware Chatbot" value="<?= sanitize($_POST['title'] ?? '') ?>" required>
-                </div>
-
-                <div class="mb-4">
-                    <label for="category" class="form-label text-secondary">Project Category</label>
-                    <select class="form-select custom-input" id="category" name="category" required>
-                        <option value="" disabled <?= empty($_POST['category']) ? 'selected' : '' ?>>Select category</option>
-                        <?php foreach ($categories as $cat): ?>
-                            <option value="<?= $cat ?>" <?= (($_POST['category'] ?? '') === $cat) ? 'selected' : '' ?>><?= $cat ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-
-                <div class="mb-4">
-                    <label for="technologies" class="form-label text-secondary">Technologies Used (comma separated)</label>
-                    <input type="text" class="form-control custom-input" id="technologies" name="technologies" placeholder="e.g. Python, TensorFlow, NLTK, Docker" value="<?= sanitize($_POST['technologies'] ?? '') ?>" required>
-                    <div class="form-text text-muted small mt-1">Provide tech keywords separated by commas (e.g. PyTorch, FastAPI, OpenCV).</div>
-                </div>
-
-                <div class="mb-4">
-                    <label for="github_link" class="form-label text-secondary">GitHub Repository Link (optional)</label>
-                    <input type="url" class="form-control custom-input" id="github_link" name="github_link" placeholder="https://github.com/username/repository" value="<?= sanitize($_POST['github_link'] ?? '') ?>">
-                </div>
-
-                <div class="mb-4">
-                    <label for="description" class="form-label text-secondary">Project Description</label>
-                    <textarea class="form-control custom-input" id="description" name="description" placeholder="Write a detailed description explaining models, pipelines, metrics, and application workflow..." required><?= sanitize($_POST['description'] ?? '') ?></textarea>
-                </div>
-
-                <div class="d-flex justify-content-end gap-3 mt-5">
-                    <a href="index.php" class="btn btn-premium-outline px-4 py-3">Cancel</a>
-                    <button type="submit" class="btn btn-premium px-5 py-3"><i class="bi bi-cloud-upload-fill me-2"></i> Publish Project</button>
-                </div>
-            </form>
-        </div>
+  <?php if ($error): ?>
+    <div class="alert-custom-error d-flex align-items-center gap-2 mb-4">
+      <i class="bi bi-exclamation-triangle-fill"></i> <?= $error ?>
     </div>
+  <?php endif; ?>
 
-    <!-- Bootstrap Bundle JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <div class="contact-card">
+    <form method="POST">
+      <div class="mb-4">
+        <label class="form-label-custom">Project Title</label>
+        <input type="text" class="form-input-custom" name="title"
+               placeholder="e.g. Smart Home Automation System"
+               value="<?= sanitize($_POST['title'] ?? '') ?>" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-custom">Category</label>
+        <select class="form-input-custom" name="category" required>
+          <option value="" disabled <?= empty($_POST['category']) ? 'selected' : '' ?>>Select a category</option>
+          <?php foreach ($categories as $cat): ?>
+            <option value="<?= $cat ?>" <?= (($_POST['category'] ?? '') === $cat) ? 'selected' : '' ?>><?= $cat ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-custom">Technologies Used <small style="color:var(--text-muted);">(comma separated)</small></label>
+        <input type="text" class="form-input-custom" name="technologies"
+               placeholder="Python, TensorFlow, OpenCV, Flask"
+               value="<?= sanitize($_POST['technologies'] ?? '') ?>" required>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label-custom">GitHub Repository Link <small style="color:var(--text-muted);">(optional)</small></label>
+        <input type="url" class="form-input-custom" name="github_link"
+               placeholder="https://github.com/yokeshwaran/project"
+               value="<?= sanitize($_POST['github_link'] ?? '') ?>">
+      </div>
+
+      <div class="mb-5">
+        <label class="form-label-custom">Project Description</label>
+        <textarea class="form-input-custom" name="description"
+                  placeholder="Describe the problem, your approach, models used, and results..."><?= sanitize($_POST['description'] ?? '') ?></textarea>
+      </div>
+
+      <div class="d-flex gap-3 justify-content-end">
+        <a href="index.php" class="btn-secondary-custom">Cancel</a>
+        <button type="submit" class="btn-primary-custom">
+          <i class="bi bi-cloud-upload-fill me-1"></i> Publish Project
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

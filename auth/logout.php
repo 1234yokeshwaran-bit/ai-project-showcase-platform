@@ -1,7 +1,7 @@
 <?php
 /**
  * User Logout Handler
- * Anti Gravity AI Portfolio Hub
+ * AI Portfolio Hub
  */
 require_once __DIR__ . '/../config/config.php';
 

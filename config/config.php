@@ -23,7 +23,13 @@ define('DB_CHARSET', 'utf8mb4');
 
 // App Paths & URLs
 define('APP_NAME', 'Anti Gravity AI Portfolio Hub');
-define('BASE_URL', '/Anti-Gravity-AI-Portfolio-Hub');
+// Dynamic BASE_URL detection
+$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+$detected_base = '';
+if (strpos($scriptName, '/Anti-Gravity-AI-Portfolio-Hub') === 0) {
+    $detected_base = '/Anti-Gravity-AI-Portfolio-Hub';
+}
+define('BASE_URL', $detected_base);
 
 /**
  * Sanitize User Input to prevent XSS

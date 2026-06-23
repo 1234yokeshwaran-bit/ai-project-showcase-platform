@@ -1,12 +1,14 @@
 <?php
 /**
- * Logout Controller
+ * User Logout Handler
  * Anti Gravity AI Portfolio Hub
  */
 require_once __DIR__ . '/../config/config.php';
 
+// Unset all session values
 $_SESSION = [];
 
+// Destroy session cookie if set
 if (ini_get("session.use_cookies")) {
     $params = session_get_cookie_params();
     setcookie(session_name(), '', time() - 42000,
@@ -15,6 +17,9 @@ if (ini_get("session.use_cookies")) {
     );
 }
 
+// Destroy session
 session_destroy();
-redirect('/index.php');
+
+// Redirect to homepage
+redirect('/');
 ?>
